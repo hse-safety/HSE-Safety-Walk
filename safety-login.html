@@ -923,7 +923,7 @@ function buildIdentity(){
   const displayName=String(currentProfile?.display_name||'').trim();
   const role=String(currentProfile?.role||'user').trim().toLowerCase();
 
-  if(role!=='admin'&&!displayName){
+  if(!displayName){
     throw new Error('The user profile is missing a full name. Contact the App Administrator.');
   }
 

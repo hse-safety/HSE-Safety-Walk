@@ -8,7 +8,7 @@ const telemetry=new vm.SourceTextModule(readFileSync('sw2/client-version-telemet
 let release,block=false;
 const client={rpc:async(name,args)=>{assert(replaced);events.push(args);if(block){block=false;await new Promise(r=>release=r)}return {error:null}}};
 const dependencies={
- './app-session.mjs':{loadPrivateApp:async()=>'<html><head></head><body data-sw2-app-gate>SW2ReportExport.shareSnapshot</body></html>',forgetApproval(){},rememberIdentity:async()=>{},offlineIdentity:async()=>({userId:'test'}),selectModule(){}},
+ './app-session.mjs':{loadPrivateApp:async()=>'<html><head></head><body data-sw2-app-gate>SW2ReportExport.shareSnapshot</body></html>',forgetApproval(){},rememberIdentity:async()=>{},offlineIdentity:async()=>({userId:'test',displayName:'Test User'}),selectModule(){}},
  './prepare-licensed-module.mjs':{prepareLicensedModule:s=>s},
  './client.mjs':{sw2Client:client}
 };
@@ -16,11 +16,11 @@ const launcher=new vm.SourceTextModule(readFileSync('sw2/launch.mjs','utf8'),{co
 await launcher.link(async spec=>{if(spec==='./client-version-telemetry.mjs')return telemetry;const values=dependencies[spec];return new vm.SyntheticModule(Object.keys(values),function(){for(const [k,v]of Object.entries(values))this.setExport(k,v)},{context})});await launcher.evaluate();
 const tick=()=>new Promise(r=>setImmediate(r));
 const pending=()=>JSON.parse(storage.get('sw2-pending-version-events')||'[]');
-await launcher.namespace.openLicensedOnsite({userId:'test'},'onsite');await tick();
+await launcher.namespace.openLicensedOnsite({userId:'test',displayName:'Test User'},'onsite');await tick();
 assert.equal(events.length,0,'Module launch made a background auth/RPC request');
 assert.equal(pending()[0].device,'iPhone');assert.equal(pending()[0].version,'2.1');assert.equal(pending()[0].module,'On-Site');
 context.navigator.onLine=false;context.navigator.userAgent='Macintosh';
-await launcher.namespace.openLicensedOnsite({userId:'test'},'facility');assert.equal(events.length,0);
+await launcher.namespace.openLicensedOnsite({userId:'test',displayName:'Test User'},'facility');assert.equal(events.length,0);
 context.navigator.onLine=true;listeners.get('online')?.();await tick();
 assert.equal(events.length,0,'Reconnection made a background auth/RPC request');
 telemetry.namespace.logClientVersion(client,'login',null,'test');await tick();

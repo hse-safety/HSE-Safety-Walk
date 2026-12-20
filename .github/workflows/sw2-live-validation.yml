@@ -47,6 +47,7 @@ jobs:
           check_asset sw2/desktop-autosave.mjs 'repairDesktopAutosave'
           check_asset sw2/app-session.mjs 'normal Supabase login'
           check_asset sw2/plain-inspection.mjs 'preparePlainInspection'
+          check_asset sw2/performed-by.mjs 'installPerformedBy'
           check_asset sw2/auth.mjs './client.mjs'
           check_asset sw2/client.mjs './vendor/supabase-client.mjs'
           check_asset sw2/vendor/supabase-client.mjs 'createClient'

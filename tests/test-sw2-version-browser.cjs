@@ -14,11 +14,11 @@ const http=require('http'),fs=require('fs'),path=require('path'),assert=require(
  for(const device of ['iPhone','Mac']){
   const context=await browser.newContext({userAgent:device==='iPhone'?'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'});
   const page=await context.newPage();
-  await page.route('**/sw2/app-session.mjs',r=>r.fulfill({contentType:'text/javascript',body:`export async function loadPrivateApp(){return '<html><head></head><body data-sw2-app-gate>SW2ReportExport.shareSnapshot Inspection</body></html>'};export function selectModule(){};export async function rememberIdentity(){};export async function offlineIdentity(){return {userId:'test'}};export function forgetApproval(){}` }));
+  await page.route('**/sw2/app-session.mjs',r=>r.fulfill({contentType:'text/javascript',body:`export async function loadPrivateApp(){return '<html><head></head><body data-sw2-app-gate>SW2ReportExport.shareSnapshot Inspection</body></html>'};export function selectModule(){};export async function rememberIdentity(){};export async function offlineIdentity(){return {userId:'test',displayName:'Test User'}};export function forgetApproval(){}` }));
   await page.route('**/sw2/client.mjs',r=>r.fulfill({contentType:'text/javascript',body:`export const sw2Client={rpc:async(name,args)=>{window.recorded=(window.recorded||[]).concat(args);return {error:null}}};`}));
   await page.route('**/sw2/client-version-telemetry.mjs',async r=>{await new Promise(done=>setTimeout(done,200));await r.continue();});
   await page.goto('http://127.0.0.1:'+server.address().port);
-  await page.evaluate(async()=>{await(await import('/sw2/launch.mjs')).openLicensedOnsite({userId:'test'},'onsite')});
+  await page.evaluate(async()=>{await(await import('/sw2/launch.mjs')).openLicensedOnsite({userId:'test',displayName:'Test User'},'onsite')});
   await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>(window.recorded||[]).length),0,device+': module launch made an auth/RPC request');
   const queued=await page.evaluate(()=>JSON.parse(localStorage.getItem('sw2-pending-version-events')));
@@ -26,7 +26,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),assert=require(
   assert.equal(queued[0].device,device);assert.equal(queued[0].module,'On-Site');assert.equal(queued[0].version,'2.1');
   // Offline launch and reconnection only queue events; explicit login uploads.
   await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false})});
-  await page.evaluate(async()=>{await(await import('/sw2/launch.mjs')).openLicensedOnsite({userId:'test'},'facility')});
+  await page.evaluate(async()=>{await(await import('/sw2/launch.mjs')).openLicensedOnsite({userId:'test',displayName:'Test User'},'facility')});
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('sw2-pending-version-events')).length),2);
   await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>true});window.dispatchEvent(new Event('online'))});
   await page.waitForTimeout(100);
