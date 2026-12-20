@@ -18,13 +18,14 @@ const tick=()=>new Promise(r=>setImmediate(r));
 const pending=()=>JSON.parse(storage.get('sw2-pending-version-events')||'[]');
 await launcher.namespace.openLicensedOnsite({userId:'test'},'onsite');await tick();
 assert.equal(events.length,0,'Module launch made a background auth/RPC request');
-assert.equal(pending()[0].device,'iPhone');assert.equal(pending()[0].version,'2.0');assert.equal(pending()[0].module,'On-Site');
+assert.equal(pending()[0].device,'iPhone');assert.equal(pending()[0].version,'2.1');assert.equal(pending()[0].module,'On-Site');
 context.navigator.onLine=false;context.navigator.userAgent='Macintosh';
 await launcher.namespace.openLicensedOnsite({userId:'test'},'facility');assert.equal(events.length,0);
 context.navigator.onLine=true;listeners.get('online')?.();await tick();
 assert.equal(events.length,0,'Reconnection made a background auth/RPC request');
 telemetry.namespace.logClientVersion(client,'login',null,'test');await tick();
 assert.equal(events.length,3);assert.equal(events[1].p_device,'Mac');assert.equal(events[1].p_module,'KVI Premises');assert.equal(pending().length,0);
+assert(events.every(event=>event.p_version==='2.1'),'Uploaded telemetry used an earlier release version');
 // A module event added during login upload stays queued for the next login.
 block=true;telemetry.namespace.logClientVersion(client,'login',null,'test');await tick();telemetry.namespace.logClientVersion(client,'module','On-Site','test');release();await tick();
 assert.equal(events.length,4);assert.equal(pending().length,1);assert.equal(pending()[0].event,'module');

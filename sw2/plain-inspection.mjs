@@ -17,8 +17,8 @@ export function preparePlainInspection(source){
         return button;
     })();`);
  html=html.replace(/async function shareHtmlViaAirDrop\(\)\s*\{[\s\S]*?\n    \}/,plainShare);
- html=html.replace(/const\s+SAFETY_WALK_VERSION\s*=\s*(['"])1\.0\1\s*;/,"const SAFETY_WALK_VERSION = '2.0';");
- html=html.replaceAll('Safety Walk 1.0','Safety Walk 2.0').replaceAll('AUDIT ID: — · V1.0','AUDIT ID: — · V2.0');
+ html=html.replace(/const\s+SAFETY_WALK_VERSION\s*=\s*(['"])\d+\.\d+\1\s*;/,"const SAFETY_WALK_VERSION = '2.1';");
+ for(const version of ['1.0','2.0'])html=html.replaceAll('Safety Walk '+version,'Safety Walk 2.1').replaceAll('AUDIT ID: — · V'+version,'AUDIT ID: — · V2.1');
  html=html.replace(/<html\b[^>]*>/i,tag=>tag.replace(/\bclass="([^"]*)"/i,(_m,classes)=>'class="'+classes.split(/\s+/).filter(c=>!['sw2-approved','sw2-denied','login-locked'].includes(c)).join(' ')+'"').replace(/pointer-events:\s*none;?/gi,''));
  html=html.replace(/<body\b[^>]*>/i,tag=>tag.replace(/\s+inert(?:="[^"]*")?/gi,'').replace(/\s+aria-busy="[^"]*"/gi,''));
  // Exported HTML keeps its own working draft and never needs the report viewer.

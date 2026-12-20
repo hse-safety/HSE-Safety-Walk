@@ -17,6 +17,9 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
   await page.route('https://safetywalk.example/**', route => route.fulfill({contentType: 'text/html', body}));
   await page.goto('https://safetywalk.example/inspection.html');
   await page.waitForFunction(() => document.getElementById('sw2AutosaveStatus')?.textContent.includes('saved locally'));
+  assert.equal(await page.locator('html').getAttribute('data-safety-walk-version'), '2.1', 'Inspection metadata used an earlier release version');
+  assert.match(await page.locator('#auditIdBadge').textContent(), /· V2\.1$/, 'Inspection audit badge used an earlier release version');
+  assert.match(await page.locator('#auditIdBadge').getAttribute('title'), /^Safety Walk 2\.1 ·/, 'Inspection audit title used an earlier release version');
   return page;
  }
  const page = await open(mobile);
@@ -89,6 +92,8 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
  await page.waitForFunction(() => window.sharedHtml);
  const shared = await page.evaluate(() => window.sharedHtml);
  assert(shared.includes('data-sw2-mobile-footer'));
+ assert.match(shared, /const SAFETY_WALK_VERSION = '2\.1';/, 'SEND file retained an earlier release version');
+ assert.match(shared, /data-safety-walk-version="2\.1"/, 'SEND file metadata retained an earlier release version');
  const report = await open(mobile, shared);
  await report.waitForFunction(() => document.querySelector('.footer-actions').getBoundingClientRect().bottom === 844);
  await report.emulateMedia({media: 'print'});
