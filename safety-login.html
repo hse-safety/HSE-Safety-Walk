@@ -605,7 +605,7 @@ hr{border:0;border-top:1px solid var(--line);margin:28px 0}
   .login-title{font-size:27px;margin-bottom:22px;padding-bottom:14px}
   #loginCard .field{margin-bottom:17px}
   #loginCard label{font-size:14px;margin-bottom:7px}
-  #loginCard input{height:52px;font-size:15px}
+  #loginCard input{height:52px;font-size:16px}
   #loginCard .primary{min-height:52px;font-size:16px}
   #loginCard .status{min-height:14px;margin-top:6px}
   .mobile-help{font-size:11px;padding-top:4px}
@@ -851,6 +851,7 @@ function updateSession(){
   }
 }
 
+// Check active status once at explicit login; reuse this profile for the session.
 async function loadOwnProfile(record=false){
   const {data:{user},error:authError}=await supabase.auth.getUser();
   if(authError)throw authError;
@@ -872,14 +873,6 @@ async function loadOwnProfile(record=false){
   if(record){
     const {error:rpcError}=await supabase.rpc('record_login');
     if(rpcError)throw rpcError;
-
-    const {data:r}=await supabase
-      .from('profiles')
-      .select('id,email,display_name,role,active,last_login_at,login_count')
-      .eq('id',user.id)
-      .single();
-
-    return r||profile;
   }
 
   return profile;
@@ -1030,8 +1023,6 @@ $('login').onclick=async()=>{
     $('login').disabled=false;
   }
 };
-
-window.addEventListener('online',()=>{if(currentProfile?.id)void import('./sw2/client-version-telemetry.mjs').then(m=>m.flushClientVersions(supabase,currentProfile.id)).catch(()=>{});});
 
 $('logout').onclick=async()=>{
   await supabase.auth.signOut();

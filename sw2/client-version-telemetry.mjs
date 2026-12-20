@@ -17,7 +17,9 @@ export function logClientVersion(client,event,module=null,userId=null){
  if(!userId)return;
  const item={userId,event,module,version:CLIENT_VERSION,device:deviceLabel(),at:new Date().toISOString()};
  try{localStorage.setItem(QUEUE,JSON.stringify([...pending(),item].slice(-30)))}catch{}
- void flushClientVersions(client,userId);
+ // Module use only queues telemetry. Send it at the next explicit login so
+ // an expired/revoked auth session cannot interrupt a local inspection.
+ if(event==='login')void flushClientVersions(client,userId);
 }
 export function flushClientVersions(client,userId){
  if(!userId||navigator.onLine===false)return Promise.resolve();

@@ -45,7 +45,8 @@ jobs:
           test -f safety-login.html
 
   browser-smoke:
-    runs-on: ubuntu-latest
+    # Keep the runner compatible with the pinned Playwright 1.56 browsers.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

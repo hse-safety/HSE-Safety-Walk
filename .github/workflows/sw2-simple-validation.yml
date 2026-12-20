@@ -10,7 +10,8 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Playwright 1.56 browser dependencies require a supported runner image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +26,7 @@ jobs:
           node tests/test-sw2-offline-lease.mjs
           node tests/test-sw2-report-core.mjs
           node tests/test-sw2-login-restore.cjs
+          node --experimental-vm-modules tests/test-sw2-module-downloads.mjs
           node --experimental-vm-modules tests/test-sw2-single-tap.cjs
           node tests/test-sw2-session-project.mjs
           node tests/test-sw2-offline-worker.cjs
@@ -34,6 +36,15 @@ jobs:
           node tests/test-sw2-report-background.cjs
           node tests/test-sw2-desktop-autosave.cjs
           node tests/test-sw2-login-plain.cjs
+          node --experimental-vm-modules tests/test-sw2-version-telemetry.mjs
+          node tests/test-sw2-login-only.cjs
+          node tests/test-sw2-mobile-footer.cjs
+      - name: Safari login-only session and iPhone bottom actions
+        env:
+          SW2_TEST_BROWSER: webkit
+        run: |
+          node tests/test-sw2-login-only.cjs
+          node tests/test-sw2-mobile-footer.cjs
       - name: Original private modules prepare successfully; anonymous access denied
         run: |
           curl -fsSL --max-time 30 'https://hvgljbyethfwxajnrvvi.supabase.co/functions/v1/sw2-license-simple?action=health' | grep -q '"ready":true'
