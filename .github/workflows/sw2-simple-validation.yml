@@ -39,6 +39,7 @@ jobs:
           node --experimental-vm-modules tests/test-sw2-version-telemetry.mjs
           node tests/test-sw2-login-only.cjs
           node tests/test-sw2-mobile-footer.cjs
+          node tests/test-sw2-performed-by.cjs
       - name: Safari login-only session and iPhone bottom actions
         env:
           SW2_TEST_BROWSER: webkit
