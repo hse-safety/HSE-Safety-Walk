@@ -1,4 +1,4 @@
-name: Safety Walk 2.0 simple release verification
+name: Safety Walk 2.1 simple release verification
 on:
   push:
     branches: [sw2-simple-release, main]

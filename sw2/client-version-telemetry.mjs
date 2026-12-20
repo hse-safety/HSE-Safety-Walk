@@ -1,4 +1,4 @@
-export const CLIENT_VERSION='2.0';
+export const CLIENT_VERSION='2.1';
 export function deviceLabel(){
  const ua=navigator.userAgent||'';
  if(/iPhone/i.test(ua))return 'iPhone';

@@ -23,7 +23,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),assert=require(
   assert.equal(await page.evaluate(()=>(window.recorded||[]).length),0,device+': module launch made an auth/RPC request');
   const queued=await page.evaluate(()=>JSON.parse(localStorage.getItem('sw2-pending-version-events')));
   assert.equal(queued.length,1,device+': module event missing after document replacement');
-  assert.equal(queued[0].device,device);assert.equal(queued[0].module,'On-Site');assert.equal(queued[0].version,'2.0');
+  assert.equal(queued[0].device,device);assert.equal(queued[0].module,'On-Site');assert.equal(queued[0].version,'2.1');
   // Offline launch and reconnection only queue events; explicit login uploads.
   await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,get:()=>false})});
   await page.evaluate(async()=>{await(await import('/sw2/launch.mjs')).openLicensedOnsite({userId:'test'},'facility')});
@@ -36,6 +36,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),assert=require(
   await page.waitForFunction(()=>window.recorded?.length===3);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('sw2-pending-version-events')).length),0);
   assert.equal(await page.evaluate(()=>window.recorded[1].p_module),'KVI Premises');
+  assert(await page.evaluate(()=>window.recorded.every(event=>event.p_version==='2.1')),device+': uploaded telemetry used an earlier release version');
   await context.close();
  }
  console.log('PASS: iPhone/Mac module, version and device; document replacement; no launch/reconnect RPC; explicit login uploads queued events');
